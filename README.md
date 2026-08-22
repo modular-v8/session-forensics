@@ -4,8 +4,11 @@
 
 A running decision digest for coding sessions with Claude Code. While you
 work, a short record of what was decided, what was rejected, and why is kept
-continuously up to date at `.decisions/<session-id>.md`. One command later
-merges every digest in a project into a single chronological decision log —
+continuously up to date at `.decisions/<title>--<session-id>.md` (just
+`<session-id>.md` until Claude Code assigns the session a title) — so a
+session is identifiable from its filename alone, without opening it. One
+command later merges every digest in a project into a single chronological
+decision log —
 the actual point of this: writing a report on something built across dozens
 of sessions, where the reasoning currently lives only in transcripts nobody
 reopens.
@@ -114,8 +117,10 @@ only other requirement — standard library only, nothing to `pip install`
 ## Using it
 
 Nothing to run day to day: the digest updates on its own while you work.
-Read `.decisions/<session-id>.md` whenever you want to check in on a session,
-mid-session or after.
+Read the `.decisions/*.md` file for a session whenever you want to check in
+on it, mid-session or after — its filename leads with the session's title
+once Claude Code has assigned one, so you can tell sessions apart in a file
+listing without opening each one.
 
 - **Across a whole project:**
 

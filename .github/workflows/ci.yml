@@ -37,3 +37,6 @@ jobs:
 
       - name: Call cap test (SF_CALL_CAP=0/negative means uncapped)
         run: python tests/call_cap_test.py
+
+      - name: Digest filename test (titled filename, renamed on title change)
+        run: python tests/digest_filename_test.py

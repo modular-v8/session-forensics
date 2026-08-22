@@ -312,7 +312,26 @@ def run_over_transcript(
 # ---------------------------------------------------------------------------
 
 def _write_digest(decisions_dir: Path, digest: Digest) -> None:
-    writer.write_atomic(locate.digest_path(decisions_dir, digest.session_id), render(digest))
+    target = locate.digest_path(decisions_dir, digest.session_id, digest.title)
+    writer.write_atomic(target, render(digest))
+    _remove_stale_digest_files(decisions_dir, digest.session_id, keep=target)
+
+
+def _remove_stale_digest_files(decisions_dir: Path, session_id: str, *, keep: Path) -> None:
+    """A session's digest filename can change mid-session -- no title yet,
+    then one gets assigned, or digest/merge.py's title can legitimately be
+    renamed later (issue #2). Cleans up the old file *after* the new one is
+    safely written (write_atomic already succeeded by the time this runs),
+    so a failure here -- a locked file, a permissions quirk -- costs an
+    orphaned duplicate at worst, never the digest itself: output/state.py's
+    sidecar remains the only source of truth this ever reads from.
+    """
+    for candidate in Path(decisions_dir).glob(f"*{session_id}.md"):
+        if candidate != keep:
+            try:
+                candidate.unlink()
+            except OSError:
+                pass
 
 
 def _process_update(

@@ -10,6 +10,7 @@ logs it and exits 0 without writing anything.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from .. import config
@@ -25,9 +26,16 @@ __all__ = [
     "state_path",
     "lock_path",
     "digest_path",
+    "digest_filename",
 ]
 
 _GITIGNORE_CONTENT = "*\n!.gitignore\n"
+
+_SLUG_INVALID = re.compile(r"[^a-z0-9]+")
+#: Long enough to be recognisable, short enough to stay well clear of
+#: Windows's path-length limits once joined with a repo path and the
+#: session id suffix below.
+_SLUG_MAX_CHARS = 50
 
 
 class LocateError(Exception):
@@ -121,5 +129,35 @@ def lock_path(decisions_dir: str | Path, session_id: str) -> Path:
     return state_dir(decisions_dir) / f"{session_id}.lock"
 
 
-def digest_path(decisions_dir: str | Path, session_id: str) -> Path:
-    return Path(decisions_dir) / f"{session_id}.md"
+def digest_filename(session_id: str, title: str | None) -> str:
+    """`<slug>--<session_id>.md` once the session has a title, or plain
+    `<session_id>.md` before one exists yet -- Claude Code doesn't assign a
+    title from turn one, and the digest is written well before that (issue
+    #2: people should be able to identify a digest from its filename alone,
+    without opening it).
+
+    The full session id always stays in the filename, slug or not: two
+    sessions can end up with the same (or no) title, and the id is the one
+    component guaranteed unique -- it also keeps the name matched up with
+    this session's `.state/<session_id>.json` sidecar for anyone cross-
+    referencing the two.
+    """
+    slug = _slugify(title) if title else None
+    return f"{slug}--{session_id}.md" if slug else f"{session_id}.md"
+
+
+def _slugify(title: str) -> str | None:
+    """Lowercase, hyphenated, filesystem-safe. `None` if nothing survives --
+    a title that's pure punctuation/emoji falls back to the plain
+    session-id filename rather than producing an empty or all-hyphen slug.
+    """
+    slug = _SLUG_INVALID.sub("-", title.lower()).strip("-")
+    if not slug:
+        return None
+    if len(slug) > _SLUG_MAX_CHARS:
+        slug = slug[:_SLUG_MAX_CHARS].rstrip("-")
+    return slug or None
+
+
+def digest_path(decisions_dir: str | Path, session_id: str, title: str | None = None) -> Path:
+    return Path(decisions_dir) / digest_filename(session_id, title)
