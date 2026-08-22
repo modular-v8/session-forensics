@@ -109,7 +109,8 @@ def should_call_provider(digest: Digest) -> tuple[bool, str | None]:
     """
     if not (config.gemini_api_key() or config.openrouter_api_key()):
         return False, "no_key"
-    if digest.calls >= config.call_cap():
+    cap = config.call_cap()
+    if cap > 0 and digest.calls >= cap:
         return False, "cap_reached"
     return True, None
 

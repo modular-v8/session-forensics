@@ -168,6 +168,12 @@ environment variables.
   yielded a turn back yet), recovery waits for that, same as any other
   update would.
 
+**Per-session call cap.** `SF_CALL_CAP` (default 25) bounds how many times a
+session will call a provider before falling back to structured facts only.
+The default is sized against Gemini's free-tier daily allowance, not just
+cost — an uncapped default could let one very long session exhaust the
+*whole day's* quota. Set `SF_CALL_CAP=0` to opt a project into no cap.
+
 ## Structural signals
 
 Before a model is involved at all, four structural signals are detected

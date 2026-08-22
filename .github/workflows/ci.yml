@@ -34,3 +34,6 @@ jobs:
 
       - name: Smoke test (real fixture, real pipeline, fake provider, no key)
         run: python tests/ci_smoke.py
+
+      - name: Call cap test (SF_CALL_CAP=0/negative means uncapped)
+        run: python tests/call_cap_test.py

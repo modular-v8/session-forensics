@@ -120,6 +120,13 @@ def char_threshold() -> int:
 
 
 def call_cap() -> int:
+    """`0` (or any non-positive value) means uncapped -- an explicit opt-out,
+    not the default. spec.md ties the default to the primary provider's daily
+    rate limit (Gemini free tier: ~50/day against a 15-30/session workload),
+    not just token cost, so an uncapped *default* could exhaust a whole day's
+    quota in one long session. Kept at 25 unless a caller sets SF_CALL_CAP=0
+    themselves (issue #1).
+    """
     return _int_env("SF_CALL_CAP", _DEFAULT_CALL_CAP)
 
 
