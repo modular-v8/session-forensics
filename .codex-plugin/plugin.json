@@ -1,0 +1,6 @@
+{
+  "name": "commit-message-creator",
+  "version": "0.2.0",
+  "description": "Keep a running commit message for pending changes in a Codex session.",
+  "hooks": "./hooks/codex-hooks.json"
+}

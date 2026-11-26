@@ -1,5 +1,47 @@
 # session-forensics
 
+## Commit Message Creator for Codex
+
+The Codex plugin refreshes a short commit draft when a completed turn changes
+pending Git work. After every completed turn Codex shows the full draft or a
+clean status in the chat as a hook notification. Codex displays these messages
+as warnings. The hook has no pinned panel, so earlier notifications remain in
+the chat as new ones arrive.
+
+When a commit moves Git's `HEAD`, the plugin discards the previous draft and
+checks for staged, unstaged, or untracked work against the new commit. If there
+are remaining changes, it starts a draft from those paths. When you ask Codex
+to commit, it checks for pending work before reading the chat's draft and
+verifies the staged scope before using it. Drafts live in the worktree's Git
+directory under `session-forensics/commit-drafts/`.
+
+From this checkout in PowerShell, package and install the plugin into Codex.
+Python 3.11+ and Git must be on PATH.
+
+```powershell
+$marketplace = Join-Path (Split-Path -Parent (Get-Location).Path) 'session-forensics-codex-marketplace'
+python bin/package-codex-plugin.py $marketplace
+codex plugin marketplace add $marketplace
+codex plugin add commit-message-creator@session-forensics-local
+```
+
+Use a new directory for the package and keep it available as the marketplace
+source. Review and trust the two hooks in Codex under **Settings → Hooks**,
+then start a new local Codex chat in a Git project. In the CLI, use `/hooks`
+to review them.
+
+The hook reads `GEMINI_API_KEY` and the optional `OPENROUTER_API_KEY` from the
+environment or the active project's `.env`, using the existing Session
+Forensics model settings. Gemini is preferred, with OpenRouter available as
+the configured fallback. The provider receives the latest assistant summary,
+the previous draft, and a bounded list of changed paths after redaction.
+On a turn where `HEAD` moves before the worktree is clean, it uses just the
+remaining paths because the turn summary may describe work already committed.
+Git diff and file contents are hashed locally to check draft freshness.
+The existing `.decisions-optout` marker also disables draft generation.
+
+## Decision digests for Claude Code
+
 ![Cover Image](COVER_IMAGE.png)
 
 A running decision digest for coding sessions with Claude Code. While you
